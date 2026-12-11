@@ -6,8 +6,8 @@ are trained to predict the tactile signal of the near future. The queries attend
 of the flow-matching action expert, so the actions being generated and the touch they will cause are modeled together.
 Evaluated on the simulated visuo-tactile benchmark [UniVTAC](https://github.com/univtac/UniVTAC) (GelSight Mini, Franka).
 
-This folder is self-contained (PyTorch); the OpenViTac tactile baseline at the repository root
-(`README_tactile_base.md`, JAX) is separate. All commands below run from this folder.
+PyTorch implementation; it uses openpi's PyTorch pi0.5 model without modifying it. All commands below run from the
+repository root. An experiment record (results, analysis, known issues) is in the project's separate notes.
 
 ## Method
 
@@ -76,19 +76,18 @@ resources/gsmini_sim_background_rgb.png   UniVTAC's simulated GelSight Mini imag
 
 Tested with Python 3.11, PyTorch 2.7.1 (CUDA 12.6), one RTX 3090 (24 GB).
 
-1. **openpi** (PyTorch model code): the openpi of this repository (root `src/openpi`, based on upstream commit
-   `215abfb`; WorldTactile uses only its unmodified PyTorch model). Install it and apply its transformers patch, as in
-   openpi's README:
+1. **openpi** (PyTorch model code), tested at upstream commit `215abfb`. Install it and apply its transformers patch,
+   as in openpi's README:
    ```bash
-   cd <repo root> && pip install -e .
+   git clone https://github.com/Physical-Intelligence/openpi && cd openpi && git checkout 215abfb && pip install -e .
    cp -r src/openpi/models_pytorch/transformers_replace/* $(python -c "import transformers, os; print(os.path.dirname(transformers.__file__))")/
    ```
-2. Other packages: `pip install -e worldtactile` (transformers 4.53.2, peft 0.21.2, sentencepiece, h5py,
+2. Other packages: `pip install -e .` in this repository (transformers 4.53.2, peft 0.21.2, sentencepiece, h5py,
    opencv-python-headless, pillow, scipy, safetensors).
 3. **pi0.5 base**: download openpi's `pi05_base` checkpoint and the PaliGemma tokenizer
-   (`paligemma_tokenizer.model`), then convert (run from this folder):
+   (`paligemma_tokenizer.model`), then convert:
    ```bash
-   python scripts/convert_openpi_checkpoint.py --openpi .. --src <pi05_base dir> --dst <out dir>
+   python scripts/convert_openpi_checkpoint.py --openpi <openpi repo> --src <pi05_base dir> --dst <out dir>
    ```
 4. **AnyTouch2**: clone the repository (tested at `82c5677`) and place `checkpoints/checkpoint-4frames.pth` and
    `CLIP-B-16/config.json` as in its instructions.
